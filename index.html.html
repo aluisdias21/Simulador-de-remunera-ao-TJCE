@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Salarial — Técnico Judiciário TJCE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      accent-color: #0284c7;
+    }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .print-full { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Institucional -->
+  <header class="bg-gradient-to-r from-slate-900 via-sky-950 to-slate-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Simulador Remuneratório — TJCE</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">
+              PCCR • Lei 19.665/2026
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Cargo Efetivo: <strong class="text-white font-semibold">Técnico Judiciário</strong> (Optante pelo PCCR — Lei Estadual nº 14.786/2010)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start sm:self-center">
+        <button id="btnAbrirTabela" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition cursor-pointer">
+          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Tabela de Vencimentos
+        </button>
+        <button id="btnReset" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shadow-sm cursor-pointer">
+          Padrão Inicial (A-01)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Coluna Esquerda: Parâmetros de Cálculo -->
+      <section class="lg:col-span-5 space-y-5 no-print">
+
+        <!-- Card 1: Classe e Referência -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold">1</span>
+              Posição na Carreira
+            </h2>
+            <span id="badgeClasse" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+              Classe A • Ref. 01
+            </span>
+          </div>
+
+          <label for="selectReferencia" class="block text-xs font-medium text-slate-500 mb-1.5">
+            Selecione a Classe e Referência Salarial (27 níveis)
+          </label>
+          <select id="selectReferencia"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition">
+          </select>
+
+          <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Vencimento Base (Cód. 101):</span>
+            <span id="displayVencBaseCard" class="font-mono-num font-bold text-slate-900 text-sm">R$ 5.381,36</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Gratificações e Adicionais -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold">2</span>
+            Gratificações e Adicionais
+          </h2>
+
+          <!-- GAM Institucional -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-slate-800 block">GAM Institucional (Fixa)</span>
+                <span class="text-[11px] text-slate-500">30% sobre o vencimento base</span>
+              </div>
+              <div class="text-right">
+                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">30,0%</span>
+                <span id="valGamInst" class="block font-mono-num text-xs font-semibold text-slate-700 mt-0.5">R$ 1.614,41</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAM Unidades -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <label for="rangeGamUnid" class="text-xs font-bold text-slate-800 block">GAM Unidades (Variável)</label>
+                <span class="text-[11px] text-slate-500">De 0% até 30% (paga após 6 meses da posse)</span>
+              </div>
+              <div class="text-right">
+                <span id="badgeGamUnid" class="inline-block text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-mono-num">0,0%</span>
+                <span id="valGamUnid" class="block font-mono-num text-xs font-semibold text-slate-700 mt-0.5">R$ 0,00</span>
+              </div>
+            </div>
+            <input id="rangeGamUnid" type="range" min="0" max="30" step="0.5" value="0" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+              <button type="button" onclick="setGamUnid(0)" class="hover:text-sky-600 cursor-pointer">0% (Carência)</button>
+              <button type="button" onclick="setGamUnid(15)" class="hover:text-sky-600 cursor-pointer">15%</button>
+              <button type="button" onclick="setGamUnid(25)" class="hover:text-sky-600 cursor-pointer">25%</button>
+              <button type="button" onclick="setGamUnid(30)" class="hover:text-sky-600 cursor-pointer">30% (Teto)</button>
+            </div>
+          </div>
+
+          <!-- Adicional de Especialização (AE) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="selectAE" class="text-xs font-bold text-slate-800">Adicional de Especialização (AE)</label>
+              <span id="valAE" class="font-mono-num text-xs font-semibold text-slate-700">R$ 0,00</span>
+            </div>
+            <select id="selectAE"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none">
+              <option value="0">Sem adicional de pós-graduação (0%)</option>
+              <option value="0.075">1 Pós-Graduação / Especialização (7,5%)</option>
+              <option value="0.10">2 Pós-Graduações / Especializações (10%)</option>
+              <option value="0.14">Mestrado (14%)</option>
+              <option value="0.20">Doutorado (20%)</option>
+            </select>
+          </div>
+
+          <!-- GEI - Gratificação de Estímulo à Interiorização -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <label for="rangeGEI" class="text-xs font-bold text-slate-800 block">GEI — Interiorização</label>
+                <span class="text-[11px] text-slate-500">Lotação no interior (até 20% do vencimento)</span>
+              </div>
+              <div class="text-right">
+                <span id="badgeGEI" class="inline-block text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono-num">15,0%</span>
+                <span id="valGEI" class="block font-mono-num text-xs font-semibold text-slate-700 mt-0.5">R$ 807,20</span>
+              </div>
+            </div>
+            <input id="rangeGEI" type="range" min="0" max="20" step="1" value="15" class="w-full h-1.5 bg-slate-200 rounded-lg cursor-pointer" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+              <button type="button" onclick="setGEI(0)" class="hover:text-sky-600 cursor-pointer">0% (Capital)</button>
+              <button type="button" onclick="setGEI(10)" class="hover:text-sky-600 cursor-pointer">10%</button>
+              <button type="button" onclick="setGEI(15)" class="hover:text-sky-600 cursor-pointer">15%</button>
+              <button type="button" onclick="setGEI(20)" class="hover:text-sky-600 cursor-pointer">20% (Máx.)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Verbas Indenizatórias -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold">3</span>
+              Verbas Indenizatórias
+            </h2>
+            <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+              Isentas de IR e SUPSEC
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">Auxílio-Alimentação (Cód. 279)</span>
+              <span class="text-[11px] text-slate-500">12% de Analista E-04 (R$ 22.145,06)</span>
+            </div>
+            <span class="font-mono-num text-xs font-bold text-slate-900">R$ 2.657,41</span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="inputAuxSaude" class="text-xs font-bold text-slate-800">Auxílio-Saúde (Cód. 360)</label>
+              <span class="text-[11px] text-slate-400">Conforme faixa etária / ressarcimento</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">R$</span>
+              <input id="inputAuxSaude" type="number" step="0.01" min="0" value="0.00"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 py-2 text-xs font-mono-num font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none" />
+            </div>
+            <div class="flex gap-2 mt-1.5">
+              <button type="button" onclick="setAuxSaude(0)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium cursor-pointer">Sem auxílio (R$ 0)</button>
+              <button type="button" onclick="setAuxSaude(1200)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium cursor-pointer">R$ 1.200,00</button>
+              <button type="button" onclick="setAuxSaude(2511.84)" class="text-[10px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium cursor-pointer">R$ 2.511,84</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Tributação e Descontos -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-3.5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-sky-100 text-sky-700 flex items-center justify-center text-xs font-extrabold">4</span>
+            Previdência, IRRF e Outros Descontos
+          </h2>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="selectPrev" class="block text-[11px] font-bold text-slate-700 mb-1">Previdência (SUPSEC)</label>
+              <select id="selectPrev"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none">
+                <option value="14_full">14% (Incide s/ Base + Grat.)</option>
+                <option value="14_base">14% (Apenas Base + AE)</option>
+                <option value="14_teto">14% Limitado ao Teto RGPS</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="inputDependentes" class="block text-[11px] font-bold text-slate-700 mb-1">Dependentes IRRF</label>
+              <input id="inputDependentes" type="number" min="0" max="15" step="1" value="0"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-mono-num font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="inputSind" class="block text-[11px] font-bold text-slate-700 mb-1">SindJustiça/CE (Mensal.)</label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">R$</span>
+                <input id="inputSind" type="number" step="0.01" min="0" value="0.00"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-2.5 py-2 text-xs font-mono-num font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="inputPlano" class="block text-[11px] font-bold text-slate-700 mb-1">Plano Saúde / Outros</label>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">R$</span>
+                <input id="inputPlano" type="number" step="0.01" min="0" value="0.00"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-8 pr-2.5 py-2 text-xs font-mono-num font-semibold text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] text-slate-400">Atalho contribuição sindical:</span>
+            <button type="button" onclick="document.getElementById('inputSind').value='38.21'; calcular();"
+              class="text-[11px] font-medium text-sky-700 hover:underline cursor-pointer">
+              Aplicar R$ 38,21
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Resumo e Demonstrativo -->
+      <section class="lg:col-span-7 space-y-5 print-full">
+
+        <!-- Cards de Destaque -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+            <span class="text-xs font-semibold text-slate-500 block">Total de Vencimentos</span>
+            <span id="kpiBruto" class="font-mono-num text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 block">R$ 10.460,38</span>
+            <span id="kpiTributavel" class="text-[11px] text-slate-400 mt-1 block">Base tributável: R$ 7.802,97</span>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+            <span class="text-xs font-semibold text-slate-500 block">Total de Descontos</span>
+            <span id="kpiDescontos" class="font-mono-num text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 block">R$ 2.029,09</span>
+            <span id="kpiAliquotaEfetiva" class="text-[11px] text-slate-400 mt-1 block">Retenção sobre bruto: 19,4%</span>
+          </div>
+
+          <div class="bg-gradient-to-br from-sky-900 to-slate-900 rounded-2xl shadow-md p-4 text-white">
+            <span class="text-xs font-semibold text-sky-200 block">Líquido a Receber</span>
+            <span id="kpiLiquido" class="font-mono-num text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1 block">R$ 8.431,29</span>
+            <span id="kpiMargem" class="text-[11px] text-slate-300 mt-1 block">Margem consignável est.: R$ 2.581,05</span>
+          </div>
+        </div>
+
+        <!-- Barra de Composição Visual -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 no-print">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+            <span>Distribuição da Remuneração Bruta</span>
+            <span id="pctLiquidoLabel" class="text-emerald-700 font-bold">80,6% Líquido</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+            <div id="barLiquido" class="bg-emerald-500 h-full transition-all duration-300" style="width: 80%"></div>
+            <div id="barPrev" class="bg-amber-500 h-full transition-all duration-300" style="width: 10%"></div>
+            <div id="barIrrf" class="bg-rose-500 h-full transition-all duration-300" style="width: 10%"></div>
+            <div id="barOutros" class="bg-slate-400 h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2.5 text-[11px] text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Líquido</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Previdência (SUPSEC)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Imposto de Renda</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Outros Descontos</span>
+          </div>
+        </div>
+
+        <!-- Demonstrativo Detalhado (Espelho de Folha) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Demonstrativo de Pagamento Simulado</h3>
+              <p class="text-[11px] text-slate-500">Estrutura de rubricas • Técnico Judiciário TJCE (<span id="headerRefLabel">Classe A — Ref. 01</span>)</p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <button id="btnCopiar" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer">
+                Copiar Resumo
+              </button>
+              <button onclick="window.print()" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">
+                Imprimir / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/60 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-4 w-16">Cód.</th>
+                  <th class="py-2.5 px-4">Denominação da Rubrica</th>
+                  <th class="py-2.5 px-4 text-right">Ref. / %</th>
+                  <th class="py-2.5 px-4 text-right text-emerald-700">Vencimentos</th>
+                  <th class="py-2.5 px-4 text-right text-rose-700">Descontos</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaRubricas" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              </tbody>
+              <tfoot>
+                <tr class="bg-slate-50 border-t-2 border-slate-200 font-bold text-xs sm:text-sm">
+                  <td colspan="3" class="py-3 px-4 text-right text-slate-700 uppercase tracking-wide">Totais da Folha:</td>
+                  <td id="footBruto" class="py-3 px-4 text-right font-mono-num text-slate-900">R$ 10.460,38</td>
+                  <td id="footDescontos" class="py-3 px-4 text-right font-mono-num text-rose-600">R$ 2.029,09</td>
+                </tr>
+                <tr class="bg-sky-950 text-white font-bold">
+                  <td colspan="3" class="py-3.5 px-4 text-right uppercase tracking-wider text-xs sm:text-sm">Valor Líquido a Receber:</td>
+                  <td colspan="2" id="footLiquido" class="py-3.5 px-4 text-right font-mono-num text-base sm:text-lg text-emerald-300">R$ 8.431,29</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Notas Técnicas de Cálculo -->
+          <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
+            <p><strong class="text-slate-700">Base Previdenciária (SUPSEC 14%):</strong> <span id="notaBasePrev" class="font-mono-num">R$ 7.802,97</span> — Alíquota de 14% conforme regime próprio estadual.</p>
+            <p><strong class="text-slate-700">Base de Cálculo IRRF:</strong> <span id="notaBaseIrrf" class="font-mono-num">R$ 6.710,55</span> (Remuneração tributável menos previdência e dependentes, aplicando a tabela progressiva vigente).</p>
+            <p><strong class="text-slate-700">Verbas Indenizatórias:</strong> Auxílio-Alimentação (12% da última referência de Analista Judiciário) e Auxílio-Saúde não sofrem incidência de previdência nem imposto de renda.</p>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal da Tabela Salarial Completa -->
+  <div id="modalTabela" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">Tabela Remuneratória — Técnico Judiciário (TJCE)</h3>
+          <p class="text-xs text-slate-300">Lei Estadual nº 14.786/2010 • Valores atualizados pela Lei nº 19.665/2026 (Clique em uma linha para simular)</p>
+        </div>
+        <button id="btnFecharModal" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-600 uppercase font-bold">
+            <tr>
+              <th class="py-2.5 px-4">Classe</th>
+              <th class="py-2.5 px-4">Ref.</th>
+              <th class="py-2.5 px-4 text-right">Vencimento Base</th>
+              <th class="py-2.5 px-4 text-right">GAM Inst. (30%)</th>
+              <th class="py-2.5 px-4 text-right">GAM Unid. (30%)</th>
+              <th class="py-2.5 px-4 text-right">AE 1 Pós (7,5%)</th>
+              <th class="py-2.5 px-4 text-right">AE 2 Pós (10%)</th>
+            </tr>
+          </thead>
+          <tbody id="corpoModalTabela" class="divide-y divide-slate-100">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700">
+    Resumo copiado para a área de transferência!
+  </div>
+
+  <script>
+    // Tabela oficial do PCCR - Técnico Judiciário TJCE (Lei 19.665/2026)
+    const TABELA_TECNICO = [
+      { classe: 'A', ref: '01', base: 5381.36 },
+      { classe: 'A', ref: '02', base: 5601.99 },
+      { classe: 'A', ref: '03', base: 5831.68 },
+      { classe: 'A', ref: '04', base: 6070.77 },
+      { classe: 'B', ref: '01', base: 6319.68 },
+      { classe: 'B', ref: '02', base: 6578.78 },
+      { classe: 'B', ref: '03', base: 6848.51 },
+      { classe: 'B', ref: '04', base: 7129.30 },
+      { classe: 'B', ref: '05', base: 7421.60 },
+      { classe: 'C', ref: '01', base: 7725.89 },
+      { classe: 'C', ref: '02', base: 8042.65 },
+      { classe: 'C', ref: '03', base: 8372.40 },
+      { classe: 'C', ref: '04', base: 8715.67 },
+      { classe: 'C', ref: '05', base: 9073.01 },
+      { classe: 'C', ref: '06', base: 9445.00 },
+      { classe: 'D', ref: '01', base: 9832.25 },
+      { classe: 'D', ref: '02', base: 10235.37 },
+      { classe: 'D', ref: '03', base: 10655.02 },
+      { classe: 'D', ref: '04', base: 11091.88 },
+      { classe: 'D', ref: '05', base: 11546.64 },
+      { classe: 'D', ref: '06', base: 12020.06 },
+      { classe: 'D', ref: '07', base: 12512.88 },
+      { classe: 'D', ref: '08', base: 13025.91 },
+      { classe: 'E', ref: '01', base: 13494.84 },
+      { classe: 'E', ref: '02', base: 13980.65 },
+      { classe: 'E', ref: '03', base: 14483.96 },
+      { classe: 'E', ref: '04', base: 15005.38 }
+    ];
+
+    // Última referência de Analista Judiciário (Classe E, Ref. 04) = R$ 22.145,06 -> 12% = R$ 2.657,41
+    const ULTIMA_REF_ANALISTA = 22145.06;
+    const AUX_ALIMENTACAO = Number((ULTIMA_REF_ANALISTA * 0.12).toFixed(2));
+    const TETO_RGPS = 8157.41;
+    const DEDUCAO_DEPENDENTE_IR = 189.59;
+
+    const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const round2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+
+    // Tabela Progressiva IRRF
+    function calcularIRRF(baseCalculo) {
+      if (baseCalculo <= 2428.80) return 0;
+      let imposto = 0;
+      if (baseCalculo <= 2826.65) {
+        imposto = baseCalculo * 0.075 - 182.16;
+      } else if (baseCalculo <= 3751.05) {
+        imposto = baseCalculo * 0.15 - 394.16;
+      } else if (baseCalculo <= 4664.68) {
+        imposto = baseCalculo * 0.225 - 675.49;
+      } else {
+        imposto = baseCalculo * 0.275 - 908.73;
+      }
+      return Math.max(0, round2(imposto));
+    }
+
+    // Popular selects e tabela modal
+    const selectRef = document.getElementById('selectReferencia');
+    const corpoModal = document.getElementById('corpoModalTabela');
+
+    TABELA_TECNICO.forEach((item, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `Classe ${item.classe} — Referência ${item.ref} (${brl(item.base)})`;
+      selectRef.appendChild(opt);
+
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-sky-50 cursor-pointer transition';
+      tr.innerHTML = `
+        <td class="py-2.5 px-4 font-bold text-slate-800">Classe ${item.classe}</td>
+        <td class="py-2.5 px-4 font-mono-num text-slate-600">Ref. ${item.ref}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num font-bold text-slate-900">${brl(item.base)}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num text-slate-600">${brl(round2(item.base * 0.30))}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num text-slate-600">${brl(round2(item.base * 0.30))}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num text-slate-600">${brl(round2(item.base * 0.075))}</td>
+        <td class="py-2.5 px-4 text-right font-mono-num text-slate-600">${brl(round2(item.base * 0.10))}</td>
+      `;
+      tr.addEventListener('click', () => {
+        selectRef.value = idx;
+        document.getElementById('modalTabela').classList.add('hidden');
+        calcular();
+      });
+      corpoModal.appendChild(tr);
+    });
+
+    function setGamUnid(val) {
+      document.getElementById('rangeGamUnid').value = val;
+      calcular();
+    }
+
+    function setGEI(val) {
+      document.getElementById('rangeGEI').value = val;
+      calcular();
+    }
+
+    function setAuxSaude(val) {
+      document.getElementById('inputAuxSaude').value = val.toFixed(2);
+      calcular();
+    }
+
+    function calcular() {
+      const idx = parseInt(selectRef.value, 10);
+      const nivel = TABELA_TECNICO[idx];
+      const base = nivel.base;
+
+      const pctGamInst = 0.30;
+      const pctGamUnid = parseFloat(document.getElementById('rangeGamUnid').value) / 100;
+      const pctAE = parseFloat(document.getElementById('selectAE').value);
+      const pctGEI = parseFloat(document.getElementById('rangeGEI').value) / 100;
+
+      const valGamInst = round2(base * pctGamInst);
+      const valGamUnid = round2(base * pctGamUnid);
+      const valAE = round2(base * pctAE);
+      const valGEI = round2(base * pctGEI);
+
+      const valAuxAlim = AUX_ALIMENTACAO;
+      const valAuxSaude = Math.max(0, parseFloat(document.getElementById('inputAuxSaude').value) || 0);
+
+      // Remuneração Tributável
+      const remunTributavel = round2(base + valGamInst + valGamUnid + valAE + valGEI);
+      const totalVencimentos = round2(remunTributavel + valAuxAlim + valAuxSaude);
+
+      // Cálculo Previdência SUPSEC (14%)
+      const regimePrev = document.getElementById('selectPrev').value;
+      let basePrev = remunTributavel;
+      if (regimePrev === '14_base') {
+        basePrev = round2(base + valAE);
+      } else if (regimePrev === '14_teto') {
+        basePrev = Math.min(remunTributavel, TETO_RGPS);
+      }
+      const valPrev = round2(basePrev * 0.14);
+
+      // Cálculo IRRF
+      const numDep = Math.max(0, parseInt(document.getElementById('inputDependentes').value, 10) || 0);
+      const deducaoDep = round2(numDep * DEDUCAO_DEPENDENTE_IR);
+      const baseIrrf = Math.max(0, round2(remunTributavel - valPrev - deducaoDep));
+      const valIrrf = calcularIRRF(baseIrrf);
+
+      // Outros Descontos
+      const valSind = Math.max(0, parseFloat(document.getElementById('inputSind').value) || 0);
+      const valPlano = Math.max(0, parseFloat(document.getElementById('inputPlano').value) || 0);
+
+      const totalDescontos = round2(valPrev + valIrrf + valSind + valPlano);
+      const valorLiquido = round2(totalVencimentos - totalDescontos);
+
+      // Margem consignável estimada (35% sobre base consignável líquida de compulsórios)
+      const margemEst = Math.max(0, round2((remunTributavel - valPrev - valIrrf) * 0.447));
+
+      // Atualizar Labels dos Controles
+      document.getElementById('badgeClasse').textContent = `Classe ${nivel.classe} • Ref. ${nivel.ref}`;
+      document.getElementById('headerRefLabel').textContent = `Classe ${nivel.classe} — Ref. ${nivel.ref}`;
+      document.getElementById('displayVencBaseCard').textContent = brl(base);
+
+      document.getElementById('valGamInst').textContent = brl(valGamInst);
+      document.getElementById('badgeGamUnid').textContent = `${(pctGamUnid * 100).toFixed(1).replace('.', ',')}%`;
+      document.getElementById('valGamUnid').textContent = brl(valGamUnid);
+      document.getElementById('valAE').textContent = brl(valAE);
+      document.getElementById('badgeGEI').textContent = `${(pctGEI * 100).toFixed(1).replace('.', ',')}%`;
+      document.getElementById('valGEI').textContent = brl(valGEI);
+
+      // KPIs
+      document.getElementById('kpiBruto').textContent = brl(totalVencimentos);
+      document.getElementById('kpiTributavel').textContent = `Base tributável: ${brl(remunTributavel)}`;
+      document.getElementById('kpiDescontos').textContent = brl(totalDescontos);
+      const retencaoPct = totalVencimentos > 0 ? ((totalDescontos / totalVencimentos) * 100).toFixed(1).replace('.', ',') : '0,0';
+      document.getElementById('kpiAliquotaEfetiva').textContent = `Descontos sobre o bruto: ${retencaoPct}%`;
+      document.getElementById('kpiLiquido').textContent = brl(valorLiquido);
+      document.getElementById('kpiMargem').textContent = `Margem consignável est.: ${brl(margemEst)}`;
+
+      // Barra Visual
+      if (totalVencimentos > 0) {
+        const pLiq = Math.max(0, (valorLiquido / totalVencimentos) * 100);
+        const pPrev = (valPrev / totalVencimentos) * 100;
+        const pIrrf = (valIrrf / totalVencimentos) * 100;
+        const pOut = ((valSind + valPlano) / totalVencimentos) * 100;
+
+        document.getElementById('barLiquido').style.width = `${pLiq}%`;
+        document.getElementById('barPrev').style.width = `${pPrev}%`;
+        document.getElementById('barIrrf').style.width = `${pIrrf}%`;
+        document.getElementById('barOutros').style.width = `${pOut}%`;
+        document.getElementById('pctLiquidoLabel').textContent = `${pLiq.toFixed(1).replace('.', ',')}% Líquido`;
+      }
+
+      // Montar Linhas do Demonstrativo
+      const linhas = [
+        { cod: '101', nome: 'VENCIMENTO BASE', ref: `${nivel.classe}-${nivel.ref}`, venc: base, desc: null },
+        { cod: '169', nome: 'GAM — INSTITUCIONAL', ref: '30,0%', venc: valGamInst, desc: null },
+      ];
+
+      if (valGamUnid > 0) {
+        linhas.push({ cod: '170', nome: 'GAM — UNIDADES', ref: `${(pctGamUnid * 100).toFixed(1).replace('.', ',')}%`, venc: valGamUnid, desc: null });
+      }
+      if (valAE > 0) {
+        linhas.push({ cod: '185', nome: 'ADICIONAL DE ESPECIALIZAÇÃO (AE)', ref: `${(pctAE * 100).toFixed(1).replace('.', ',')}%`, venc: valAE, desc: null });
+      }
+      if (valGEI > 0) {
+        linhas.push({ cod: '286', nome: 'GEI — GRAT. ESTÍMULO INTERIORIZAÇÃO', ref: `${(pctGEI * 100).toFixed(1).replace('.', ',')}%`, venc: valGEI, desc: null });
+      }
+
+      linhas.push({ cod: '279', nome: 'AUXÍLIO-ALIMENTAÇÃO — SERVIDOR', ref: '12% Analista', venc: valAuxAlim, desc: null });
+
+      if (valAuxSaude > 0) {
+        linhas.push({ cod: '360', nome: 'AUXÍLIO-SAÚDE', ref: 'Indeniz.', venc: valAuxSaude, desc: null });
+      }
+
+      // Descontos
+      if (valIrrf > 0) {
+        linhas.push({ cod: '3612', nome: 'IMPOSTO DE RENDA RETIDO NA FONTE', ref: 'Tabela IR', venc: null, desc: valIrrf });
+      }
+      if (valPlano > 0) {
+        linhas.push({ cod: '3644', nome: 'PLANO DE SAÚDE / CONSIGNAÇÕES', ref: 'Opcional', venc: null, desc: valPlano });
+      }
+      if (valSind > 0) {
+        linhas.push({ cod: '3810', nome: 'SINDJUSTIÇA/CE — MENSALIDADE', ref: 'Opcional', venc: null, desc: valSind });
+      }
+      linhas.push({ cod: '3940', nome: 'PREVIDÊNCIA ESTADUAL (SUPSEC)', ref: '14,0%', venc: null, desc: valPrev });
+
+      const tbody = document.getElementById('tabelaRubricas');
+      tbody.innerHTML = linhas.map(r => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-2.5 px-4 font-mono-num text-xs text-slate-400">${r.cod}</td>
+          <td class="py-2.5 px-4 font-medium text-slate-800">${r.nome}</td>
+          <td class="py-2.5 px-4 text-right font-mono-num text-xs text-slate-500">${r.ref}</td>
+          <td class="py-2.5 px-4 text-right font-mono-num font-semibold text-slate-900">${r.venc !== null ? brl(r.venc) : ''}</td>
+          <td class="py-2.5 px-4 text-right font-mono-num font-semibold text-rose-600">${r.desc !== null ? brl(r.desc) : ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('footBruto').textContent = brl(totalVencimentos);
+      document.getElementById('footDescontos').textContent = brl(totalDescontos);
+      document.getElementById('footLiquido').textContent = brl(valorLiquido);
+
+      document.getElementById('notaBasePrev').textContent = brl(basePrev);
+      document.getElementById('notaBaseIrrf').textContent = brl(baseIrrf);
+    }
+
+    // Event Listeners
+    ['selectReferencia', 'rangeGamUnid', 'selectAE', 'rangeGEI', 'inputAuxSaude', 'selectPrev', 'inputDependentes', 'inputSind', 'inputPlano']
+      .forEach(id => document.getElementById(id).addEventListener('input', calcular));
+
+    document.getElementById('btnAbrirTabela').addEventListener('click', () => {
+      document.getElementById('modalTabela').classList.remove('hidden');
+    });
+
+    document.getElementById('btnFecharModal').addEventListener('click', () => {
+      document.getElementById('modalTabela').classList.add('hidden');
+    });
+
+    document.getElementById('modalTabela').addEventListener('click', (e) => {
+      if (e.target.id === 'modalTabela') {
+        document.getElementById('modalTabela').classList.add('hidden');
+      }
+    });
+
+    // Padrão Inicial Limpo (A-01)
+    document.getElementById('btnReset').addEventListener('click', () => {
+      document.getElementById('selectReferencia').value = '0';
+      document.getElementById('rangeGamUnid').value = '0';
+      document.getElementById('selectAE').value = '0';
+      document.getElementById('rangeGEI').value = '0';
+      document.getElementById('inputAuxSaude').value = '0.00';
+      document.getElementById('selectPrev').value = '14_full';
+      document.getElementById('inputDependentes').value = '0';
+      document.getElementById('inputSind').value = '0.00';
+      document.getElementById('inputPlano').value = '0.00';
+      calcular();
+    });
+
+    // Copiar Resumo
+    document.getElementById('btnCopiar').addEventListener('click', () => {
+      const refText = document.getElementById('headerRefLabel').textContent;
+      const bruto = document.getElementById('kpiBruto').textContent;
+      const desc = document.getElementById('kpiDescontos').textContent;
+      const liq = document.getElementById('kpiLiquido').textContent;
+      const texto = `Simulação Salarial — Técnico Judiciário TJCE (${refText})\n• Total Vencimentos: ${bruto}\n• Total Descontos: ${desc}\n• Líquido a Receber: ${liq}`;
+      navigator.clipboard.writeText(texto).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      });
+    });
+
+    // Inicializar com valores padrão neutros (A-01 sem dados pessoais)
+    document.getElementById('btnReset').click();
+  </script>
+</body>
+</html>
